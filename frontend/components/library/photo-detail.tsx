@@ -28,7 +28,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { usePhotoActions, usePhoto } from "@/hooks/use-library";
+import { libraryKeys, usePhotoActions, usePhoto } from "@/hooks/use-library";
 import { api, type AiTransformType } from "@/lib/api";
 import { aiTransformTypes } from "@/lib/validations/library";
 import { formatBytes } from "@/lib/utils";
@@ -58,6 +58,37 @@ function isPromptRequired(type: AiTransformType) {
 
 function needsDimensions(type: AiTransformType) {
   return type === "GENERATIVE_FILL" || type === "SMART_CROP";
+}
+
+async function decodeImage(url: string) {
+  let lastError: Error | undefined;
+
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const requestUrl = new URL(url);
+    if (attempt > 0) {
+      requestUrl.searchParams.set(
+        "v",
+        `${requestUrl.searchParams.get("v") ?? Date.now()}-${attempt}`,
+      );
+    }
+
+    try {
+      await new Promise<void>((resolve, reject) => {
+        const image = new window.Image();
+        image.onload = () => resolve();
+        image.onerror = () => reject(new Error("Could not load transformed image"));
+        image.src = requestUrl.toString();
+      });
+      return requestUrl.toString();
+    } catch (error) {
+      lastError = error instanceof Error ? error : new Error("Could not load transformed image");
+      if (attempt < 2) {
+        await new Promise((resolve) => window.setTimeout(resolve, 600));
+      }
+    }
+  }
+
+  throw lastError ?? new Error("Could not load transformed image");
 }
 
 export function PhotoDetail({
@@ -92,19 +123,20 @@ export function PhotoDetail({
   }, [photoId, setPreviewUrl, status]);
 
   const previewMutation = useMutation({
-    mutationFn: () => {
+    mutationFn: async () => {
       if (isPromptRequired(editorState.transformType) && !editorState.prompt.trim()) {
         throw new Error("Add a prompt for this transformation");
       }
       if (editorState.transformType === "OBJECT_CROP" && !focusObject.trim()) {
         throw new Error("Enter the object to focus on");
       }
-      return api.previewAiTransform(photoId, {
+      const preview = await api.previewAiTransform(photoId, {
         type: editorState.transformType,
         prompt: editorState.prompt.trim() || undefined,
         ...(needsDimensions(editorState.transformType) ? dimensions : {}),
         ...(editorState.transformType === "OBJECT_CROP" ? { focusObject } : {}),
       });
+      return { ...preview, previewUrl: await decodeImage(preview.previewUrl) };
     },
     onSuccess: (preview) => setPreviewUrl(status, preview.previewUrl),
     onError: (error) => toast.error(error.message),
@@ -118,7 +150,7 @@ export function PhotoDetail({
       ...(editorState.transformType === "OBJECT_CROP" ? { focusObject } : {}),
     }),
     onSuccess: async (createdPhoto) => {
-      await queryClient.setQueryData(["library", "photo", createdPhoto.id], createdPhoto);
+      queryClient.setQueryData(libraryKeys.photo(createdPhoto.id), createdPhoto);
       await queryClient.invalidateQueries({ queryKey: ["library", "photos"] });
       setPreviewUrl(status, null);
       setPrompt(status, "");
@@ -190,7 +222,7 @@ export function PhotoDetail({
 
   return (
     <section className="min-h-full md:h-full md:min-h-0 md:overflow-y-auto md:overscroll-contain lg:overflow-hidden">
-      <div className="mx-auto flex min-h-full w-full max-w-6xl flex-col gap-4 pb-6 lg:h-full lg:min-h-0 lg:pb-0">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 pb-6 md:min-h-full lg:h-full lg:min-h-0 lg:pb-0">
         <header className="flex min-w-0 shrink-0 items-center gap-3">
           <Button variant="outline" size="icon" aria-label="Back" onClick={() => router.push(returnTo)}>
             <ArrowLeft />
@@ -214,9 +246,10 @@ export function PhotoDetail({
         </header>
 
         <div className="grid min-w-0 items-stretch gap-4 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1.4fr)_minmax(340px,0.8fr)]">
-          <div className="mobile-scrollbar-hidden flex min-h-0 flex-col gap-3 overflow-y-auto scrollbar-thin overscroll-contain">
-            <div className="relative flex min-h-[min(55vh,620px)] items-center justify-center overflow-hidden rounded-2xl border bg-black lg:min-h-[280px] lg:flex-1">
+          <div className="mobile-scrollbar-hidden flex min-h-0 flex-col gap-3 lg:overflow-y-auto lg:overscroll-contain lg:scrollbar-thin">
+            <div className="relative flex min-h-[min(42vh,420px)] items-center justify-center overflow-hidden rounded-2xl border bg-black sm:min-h-[min(50vh,520px)] lg:min-h-[280px] lg:flex-1">
               <img
+                key={previewUrl || photo.url}
                 src={previewUrl || photo.url}
                 alt={photo.fileName}
                 className="size-full max-h-[min(72vh,800px)] object-contain"
@@ -239,28 +272,47 @@ export function PhotoDetail({
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -8 }}
-                  className="overflow-hidden rounded-2xl border bg-card p-4"
+                  className="overflow-hidden rounded-2xl border bg-card p-3 sm:p-4"
                   aria-live="polite"
                 >
-                  <div className="mb-3 flex items-center gap-2 text-sm font-medium">
-                    <Sparkles className="size-4 animate-pulse text-primary" />
-                    Creating your preview…
+                  <div className="mb-3 flex items-center justify-between gap-2 text-sm font-medium">
+                    <span className="flex items-center gap-2">
+                      <Sparkles className="size-4 animate-pulse text-primary" />
+                      Creating your preview…
+                    </span>
+                    <span className="hidden text-xs font-normal text-muted-foreground sm:inline">
+                      Original → Transformation
+                    </span>
                   </div>
-                  <div className="overflow-hidden">
-                    <motion.div
-                      className="flex w-max gap-3"
-                      animate={{ x: ["0%", "-40%"] }}
-                      transition={{ duration: 4, ease: "linear", repeat: Infinity }}
-                    >
-                      {Array.from({ length: 8 }, (_, index) => (
+                  <div className="grid grid-cols-2 gap-2 sm:gap-3">
+                    <figure className="relative overflow-hidden rounded-xl border bg-black">
+                      <img
+                        src={photo.url}
+                        alt={`Original ${photo.fileName}`}
+                        className="aspect-[4/3] w-full object-contain"
+                      />
+                      <figcaption className="absolute inset-x-0 bottom-0 bg-black/55 px-2 py-1.5 text-[10px] font-medium uppercase tracking-wide text-white">
+                        Original
+                      </figcaption>
+                    </figure>
+                    <figure className="relative overflow-hidden rounded-xl border bg-black">
+                      <img
+                        src={photo.url}
+                        alt=""
+                        aria-hidden="true"
+                        className="aspect-[4/3] w-full scale-105 object-contain blur-md"
+                      />
+                      <div className="absolute inset-0 grid place-items-center bg-black/15">
                         <motion.div
-                          key={index}
-                          className="aspect-[4/3] w-32 rounded-xl bg-muted"
-                          animate={{ opacity: [0.35, 0.8, 0.35] }}
-                          transition={{ duration: 1.4, delay: index * 0.08, repeat: Infinity }}
+                          className="size-8 rounded-full border-2 border-white/35 border-t-white"
+                          animate={{ rotate: 360 }}
+                          transition={{ duration: 1.2, ease: "linear", repeat: Infinity }}
                         />
-                      ))}
-                    </motion.div>
+                      </div>
+                      <figcaption className="absolute inset-x-0 bottom-0 bg-black/55 px-2 py-1.5 text-[10px] font-medium uppercase tracking-wide text-white">
+                        Transforming
+                      </figcaption>
+                    </figure>
                   </div>
                 </motion.div>
               ) : previewUrl ? (
@@ -284,7 +336,7 @@ export function PhotoDetail({
             </AnimatePresence>
           </div>
 
-          <aside className="mobile-scrollbar-hidden min-h-0 space-y-4 overflow-y-auto overscroll-contain rounded-2xl border bg-card p-4 sm:p-5">
+          <aside className="mobile-scrollbar-hidden min-h-0 space-y-4 rounded-2xl border bg-card p-4 sm:p-5 lg:overflow-y-auto lg:overscroll-contain">
             <div>
               <p className="flex items-center gap-2 font-semibold">
                 <Sparkles className="size-4 text-primary" /> AI photo transformation

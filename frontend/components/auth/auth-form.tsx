@@ -5,11 +5,10 @@ import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   Field,
-  FieldError,
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field";
@@ -53,17 +52,20 @@ export function AuthForm({ mode }: AuthFormProps) {
   });
 
   const pending = (isLogin ? login.isPending : registerUser.isPending) || googleLogin.isPending;
-  const error = (isLogin ? login.error : registerUser.error) ?? googleLogin.error;
   const googleConfigured = !!process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
-  const errorMessage =
-    error instanceof Error ? error.message : isLogin ? "Unable to sign in" : "Unable to create account";
 
   if (isLogin) {
     const { register, handleSubmit, formState } = loginForm;
 
     return (
       <form
-        onSubmit={handleSubmit((values) => login.mutate(values))}
+        onSubmit={handleSubmit(
+          (values) => login.mutate(values),
+          (errors) => {
+            const message = Object.values(errors).find((field) => field?.message)?.message;
+            toast.error(typeof message === "string" ? message : "Check your sign-in details");
+          },
+        )}
         className="flex w-full min-w-0 min-h-0 flex-1 flex-col gap-3 sm:gap-4 [@media(max-height:600px)]:gap-1"
       >
         <FieldGroup className="min-w-0 gap-3 sm:gap-5 [@media(max-height:600px)]:gap-2 [@media(max-height:440px)]:gap-1">
@@ -78,7 +80,6 @@ export function AuthForm({ mode }: AuthFormProps) {
               aria-invalid={!!formState.errors.email}
               {...register("email")}
             />
-            <FieldError errors={[formState.errors.email]} />
           </Field>
 
           <Field className="min-w-0 gap-1.5" data-invalid={!!formState.errors.password}>
@@ -103,15 +104,8 @@ export function AuthForm({ mode }: AuthFormProps) {
                 {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
               </button>
             </div>
-            <FieldError errors={[formState.errors.password]} />
           </Field>
         </FieldGroup>
-
-        {error && (
-          <Alert variant="destructive">
-            <AlertDescription>{errorMessage}</AlertDescription>
-          </Alert>
-        )}
 
         <Button type="submit" size="lg" className="h-11 w-full mt-2 text-sm sm:h-10 [@media(max-height:600px)]:h-9 [@media(max-height:440px)]:h-8" disabled={pending}>
           {pending ? (
@@ -155,7 +149,13 @@ export function AuthForm({ mode }: AuthFormProps) {
 
   return (
     <form
-      onSubmit={handleSubmit((values) => registerUser.mutate(values))}
+      onSubmit={handleSubmit(
+        (values) => registerUser.mutate(values),
+        (errors) => {
+          const message = Object.values(errors).find((field) => field?.message)?.message;
+          toast.error(typeof message === "string" ? message : "Check your account details");
+        },
+      )}
       className="flex w-full min-w-0 min-h-0 flex-1 flex-col gap-3 sm:gap-4 [@media(max-height:600px)]:gap-1"
     >
     <FieldGroup className="min-w-0 gap-3 sm:gap-5 [@media(max-height:600px)]:gap-2 [@media(max-height:440px)]:gap-1">
@@ -170,7 +170,6 @@ export function AuthForm({ mode }: AuthFormProps) {
             aria-invalid={!!formState.errors.displayName}
             {...register("displayName")}
           />
-          <FieldError errors={[formState.errors.displayName]} />
         </Field>
 
         <Field className="min-w-0 gap-1.5" data-invalid={!!formState.errors.email}>
@@ -184,7 +183,6 @@ export function AuthForm({ mode }: AuthFormProps) {
             aria-invalid={!!formState.errors.email}
             {...register("email")}
           />
-          <FieldError errors={[formState.errors.email]} />
         </Field>
 
         <Field className="min-w-0 gap-1.5" data-invalid={!!formState.errors.password}>
@@ -209,15 +207,8 @@ export function AuthForm({ mode }: AuthFormProps) {
               {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
             </button>
           </div>
-          <FieldError errors={[formState.errors.password]} />
         </Field>
       </FieldGroup>
-
-      {error && (
-        <Alert variant="destructive">
-          <AlertDescription>{errorMessage}</AlertDescription>
-        </Alert>
-      )}
 
       <Button type="submit" size="lg" className="h-11 w-full text-sm mt-2 sm:h-10 [@media(max-height:600px)]:h-9 [@media(max-height:440px)]:h-8" disabled={pending}>
         {pending ? (

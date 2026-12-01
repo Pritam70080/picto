@@ -54,7 +54,7 @@ export function LandingLoading() {
 
         <div className="mb-5 flex items-center gap-2.5">
           <Image
-            src="/Picto.png"
+            src="/Picto.webp"
             alt="Picto"
             width={36}
             height={36}

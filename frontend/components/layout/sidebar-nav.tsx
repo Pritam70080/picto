@@ -38,7 +38,7 @@ export function SidebarNav({ user, onNavigate }: SidebarNavProps) {
       <div className="border-b border-sidebar-border px-5 py-4">
         <div className="flex items-center gap-3">
           <div className="flex size-9 items-center justify-center rounded-xl bg-primary/15 text-primary">
-            <img src="/Picto.png" alt="Picto Logo" />
+            <img src="/Picto.webp" alt="Picto Logo" />
           </div>
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold text-sidebar-foreground">Picto</p>

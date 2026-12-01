@@ -36,6 +36,7 @@ export function useLogin() {
         toast.success(`Welcome back, ${data.user.displayName}`);
         router.replace("/photos");
       },
+      onError: (error) => toast.error(error.message),
     });
   }
 
@@ -52,6 +53,7 @@ export function useLogin() {
         toast.success(`Welcome back, ${data.user.displayName}`);
         router.replace("/photos");
       },
+      onError: (error) => toast.error(error.message),
     });
   }
   
@@ -69,6 +71,7 @@ export function useLogin() {
         toast.success("Account created successfully");
         router.replace("/photos");
       },
+      onError: (error) => toast.error(error.message),
     });
   }
   

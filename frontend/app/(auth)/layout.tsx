@@ -31,7 +31,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             <div className="mb-3 text-center [@media(max-height:600px)]:mb-2 [@media(max-height:440px)]:hidden">
               <Link href="/" className="inline-flex items-center gap-3">
                 <span className="flex size-6 items-center justify-center shadow-lg shadow-primary/20">
-                  <img src="/Picto.png" alt="Picto" />
+                  <img src="/Picto.webp" alt="Picto" />
                 </span>
                 <span className="text-2xl font-semibold tracking-tight text-foreground">
                   Picto

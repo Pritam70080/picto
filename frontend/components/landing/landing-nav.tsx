@@ -24,7 +24,7 @@ export function LandingNav() {
       >
         <Link href="/" className="flex items-center gap-2.5" aria-label="Picto home">
           <span className="grid size-8 place-items-center rounded-lg ">
-            <img src="/Picto.png" alt="Picto" />
+            <img src="/Picto.webp" alt="Picto" />
           </span>
           <span className="text-[17px] font-semibold tracking-[-0.06em] text-foreground">
             picto<span className="text-primary dark:text-sidebar-primary">.</span>

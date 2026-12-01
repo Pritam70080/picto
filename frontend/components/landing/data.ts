@@ -1,27 +1,21 @@
-export const treatments = [
+export const demoTransformations = [
   {
-    name: "Golden hour",
-    prompt: "Give this a warm sunset glow",
-    keywords: ["golden", "sunset", "warm", "glow"],
-    image:
-      "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1400&q=85",
-    note: "A little more golden",
+    name: "A new best friend",
+    original: "/dog_original.webp",
+    transformed: "/dog_transformed.webp",
+    prompt: "A natural, candid photo based on [reference image], keeping the subject's exact pose, facial features, and the original background, but transforming the animal into a superhero inspired by [Hero name, e.g., Superman]. Dress them in a snug, custom-fit superhero costume like a [color, e.g., blue] athletic t-shirt/outfit featuring their iconic [emblem, e.g., red and yellow 'S' symbol] on the chest, paired with a vibrant [color, e.g., red] cape draped naturally around their neck and back. Retain any original accessories like collars if they fit, and preserve the original lighting, camera angle, and rich photographic quality so they look like a real-life heroic pet."
   },
   {
-    name: "Studio backdrop",
-    prompt: "Put me in a clean studio",
-    keywords: ["studio", "clean", "portrait", "backdrop"],
-    image:
-      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1400&q=85",
-    note: "A fresh new setting",
+    name: "Studio portrait",
+    original: "/coorporate_lady_original.webp",
+    transformed: "/coorporate_lady_transformed.webp",
+    prompt: "A natural photo based on [reference image], keeping the subject's exact facial features, expression, and crossed-arms pose, but reimagined as a professional athlete. Transform their attire into sports-specific athletic gear (like a branded team polo or jersey) matching the sport of [specific sport, e.g., badminton]. Place them in an indoor [specific sports venue, e.g., badminton court], with standard equipment (like nets, court markings, and spectator seating) visible but softly out of focus in the background. Maintain the original’s natural lighting, medium close-up framing, and camera angle, rendering the final image with rich, lifelike detail as a genuine sports portrait.",
   },
   {
-    name: "Dreamy film",
-    prompt: "Make it feel like a film still",
-    keywords: ["dreamy", "film", "cinematic", "soft"],
-    image:
-      "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1400&q=85",
-    note: "A softer kind of story",
+    name: "Product scene",
+    original: "/bottle_original.webp",
+    transformed: "/bottle_transformed.webp",
+    prompt: "A minimal, modern graphic-designer-style brand poster featuring [reference image] as the central focus. Render the object with its natural texture and shadows on a layered, textured paper background using a split-screen or geometric color palette (e.g., off-white, sage, or earth tones). Surround the object with abstract organic shapes, plant silhouettes, and subtle sunlight and shadow patterns for artistic depth. Include clean, minimal design elements at the bottom, such as a tiny abstract brand logo and thin blank placeholder lines instead of text, maintaining an elegant, artistic aesthetic with generous negative space and film grain."
   },
 ];
 

@@ -19,7 +19,7 @@ export default function NotFoundPage() {
             aria-label="Picto home"
           >
             <span className="grid size-8 place-items-center rounded-xl bg-primary text-primary-foreground">
-              <img src="/Picto.png" alt="Picto" />
+              <img src="/Picto.webp" alt="Picto" />
             </span>
             Picto
           </Link>

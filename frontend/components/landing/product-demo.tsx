@@ -1,33 +1,33 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element -- Demo photography is served from Unsplash. */
+/* eslint-disable @next/next/no-img-element -- Local demo photography is served from public assets. */
 import { useState } from "react";
+import { toast } from "sonner";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowRight, Sparkles, WandSparkles } from "lucide-react";
-import { treatments } from "@/components/landing/data";
+import { ArrowRight, Check, Copy, Sparkles } from "lucide-react";
+import { demoTransformations } from "@/components/landing/data";
 
 export function ProductDemo() {
   const [selected, setSelected] = useState(0);
-  const [prompt, setPrompt] = useState(treatments[0].prompt);
-  const [previewed, setPreviewed] = useState(true);
-  const treatment = treatments[selected];
+  const [prompt, setPrompt] = useState(demoTransformations[0].prompt);
+  const [copied, setCopied] = useState(false);
+  const transformation = demoTransformations[selected];
 
-  function chooseTreatment(index: number) {
+  function chooseTransformation(index: number) {
     setSelected(index);
-    setPrompt(treatments[index].prompt);
-    setPreviewed(false);
+    setPrompt(demoTransformations[index].prompt);
+    setCopied(false);
   }
 
-  function generatePreview(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const normalizedPrompt = prompt.toLowerCase();
-    const matchingTreatment = treatments.find((item) =>
-      item.keywords.some((word) => normalizedPrompt.includes(word)),
-    );
-    if (matchingTreatment) {
-      setSelected(treatments.indexOf(matchingTreatment));
+  async function copyPrompt() {
+    try {
+      await navigator.clipboard.writeText(prompt);
+      setCopied(true);
+      toast.success("Prompt copied");
+      window.setTimeout(() => setCopied(false), 1500);
+    } catch {
+      toast.error("Could not copy the prompt");
     }
-    setPreviewed(true);
   }
 
   return (
@@ -58,7 +58,7 @@ export function ProductDemo() {
             </div>
             <div>
               <p className="text-sm font-semibold text-card-foreground">A little Picto magic</p>
-              <p className="text-[11px] text-muted-foreground">Your photo, reimagined</p>
+              <p className="text-[11px] text-muted-foreground">Real transformations, side by side</p>
             </div>
           </div>
           <span className="rounded-full bg-muted px-2.5 py-1 text-[10px] font-medium tracking-wide text-muted-foreground">
@@ -69,9 +69,9 @@ export function ProductDemo() {
         <div className="relative grid aspect-[1.1/1] grid-cols-2 overflow-hidden rounded-lg bg-muted sm:aspect-[1.55/1]">
           <div className="relative overflow-hidden">
             <img
-              src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1000&q=85"
-              alt="Original portrait before editing"
-              className="size-full object-cover object-[center_38%]"
+              src={transformation.original}
+              alt={`${transformation.name} before transformation`}
+              className="size-full object-cover"
             />
             <span className="absolute bottom-3 left-3 rounded-sm bg-black/45 px-2 py-1 text-[10px] font-medium text-white backdrop-blur-sm">
               ORIGINAL
@@ -80,18 +80,18 @@ export function ProductDemo() {
           <div className="relative overflow-hidden border-l-2 border-white">
             <AnimatePresence mode="wait">
               <motion.img
-                key={`${treatment.name}-${previewed}`}
-                src={treatment.image}
-                alt={`${treatment.name} transformation preview`}
-                initial={{ opacity: 0.45, scale: 1.035 }}
+                key={transformation.transformed}
+                src={transformation.transformed}
+                alt={`${transformation.name} after transformation`}
+                initial={{ opacity: 0.4, scale: 1.035 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.45 }}
-                className="size-full object-cover object-[center_38%]"
+                className="size-full object-cover"
               />
             </AnimatePresence>
             <span className="absolute bottom-3 right-3 rounded-sm bg-background/90 px-2 py-1 text-[10px] font-medium text-foreground backdrop-blur-sm">
-              {previewed ? treatment.note : "READY TO PREVIEW"}
+              TRANSFORMED
             </span>
           </div>
           <div className="pointer-events-none absolute inset-y-0 left-1/2 flex -translate-x-1/2 items-center">
@@ -102,11 +102,11 @@ export function ProductDemo() {
         </div>
 
         <div className="mt-3 flex flex-wrap gap-1.5">
-          {treatments.map((item, index) => (
+          {demoTransformations.map((item, index) => (
             <button
               key={item.name}
               type="button"
-              onClick={() => chooseTreatment(index)}
+              onClick={() => chooseTransformation(index)}
               aria-pressed={selected === index}
               className={`rounded-md border px-2.5 py-1.5 text-[11px] transition-colors ${
                 selected === index
@@ -119,31 +119,27 @@ export function ProductDemo() {
           ))}
         </div>
 
-        <form
-          onSubmit={generatePreview}
-          className="mt-3 flex items-center gap-2 rounded-md border border-input bg-background p-1.5 pl-3"
-        >
-          <WandSparkles className="size-4 shrink-0 text-primary dark:text-sidebar-primary" />
+        <div className="mt-3 flex items-center gap-2 rounded-md border border-input bg-background p-1.5 pl-3">
+          <Sparkles className="size-4 shrink-0 text-primary dark:text-sidebar-primary" />
           <input
-            aria-label="Describe your photo transformation"
+            aria-label="Transformation prompt"
             value={prompt}
-            onChange={(event) => {
-              setPrompt(event.target.value);
-              setPreviewed(false);
-            }}
+            onChange={(event) => setPrompt(event.target.value)}
             className="min-w-0 flex-1 bg-transparent py-1.5 text-xs text-foreground outline-none placeholder:text-muted-foreground"
-            placeholder="Describe the change you imagine..."
+            placeholder="Prompt will be added soon"
           />
           <button
-            type="submit"
-            className="flex shrink-0 items-center gap-1.5 rounded bg-linear-to-b from-primary/50 to-primary dark:bg-linear-to-b dark:from-primary dark:to-primary/80 px-3 py-2 text-[11px] font-medium text-primary-foreground transition-colors hover:bg-primary/85"
+            type="button"
+            onClick={copyPrompt}
+            disabled={!prompt.trim()}
+            className="flex shrink-0 items-center gap-1.5 rounded bg-linear-to-b from-primary/50 to-primary px-3 py-2 text-[11px] font-medium text-primary-foreground transition-colors hover:bg-primary/85 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-linear-to-b dark:from-primary dark:to-primary/80"
           >
-            <Sparkles className="size-3" />
-            Preview
+            {copied ? <Check className="size-3" /> : <Copy className="size-3" />}
+            {copied ? "Copied" : "Copy"}
           </button>
-        </form>
+        </div>
         <p className="mt-2 px-1 text-[10px] text-muted-foreground">
-          A tiny taste of what your photos could become.
+          Select an example to see its original and transformed image.
         </p>
       </motion.div>
     </div>

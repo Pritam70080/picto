@@ -184,7 +184,6 @@ export const api = {
     return request<void>(
       "/auth/logout",
       { method: "POST", body: json(refreshToken ? { refreshToken } : {}) },
-      false,
     );
   },
   me: () => request<User>("/auth/me"),
