@@ -31,9 +31,9 @@ class BackendApplicationTests {
 	}
 
 	@Test
-	void logoutDoesNotRequireAnAccessToken() throws Exception {
+	void logoutRequiresAnAccessToken() throws Exception {
 		mockMvc.perform(post("/api/auth/logout"))
-				.andExpect(status().isNoContent());
+				.andExpect(status().isUnauthorized());
 	}
 
 	@Test

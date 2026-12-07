@@ -76,7 +76,7 @@ export function GoogleSignInButton({
 
     let renderedWidth = 0;
     const renderButton = () => {
-      const width = Math.floor(element.getBoundingClientRect().width);
+      const width = Math.min(400, Math.floor(element.getBoundingClientRect().width));
       if (!width || width === renderedWidth) return;
 
       renderedWidth = width;
@@ -107,7 +107,7 @@ export function GoogleSignInButton({
       <div
         ref={buttonRef}
         aria-disabled={disabled}
-        className={`w-full${disabled ? " pointer-events-none opacity-60" : ""}`}
+        className={`flex w-full justify-center${disabled ? " pointer-events-none opacity-60" : ""}`}
       />
     </>
   );
